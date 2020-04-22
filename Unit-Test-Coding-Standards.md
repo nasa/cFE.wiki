@@ -78,6 +78,7 @@ void Test_SendMsg_BasicSend(void)
     CFE_SB_PipeId_t  PipeId;
     CFE_SB_MsgId_t   MsgId = SB_UT_TLM_MID;
     SB_UT_Test_Tlm_t TlmPkt;
+    CFE_SB_MsgPtr_t  TlmPktPtr = (CFE_SB_MsgPtr_t) &TlmPkt;
 
     START();
 
@@ -85,9 +86,10 @@ void Test_SendMsg_BasicSend(void)
 
     SETUP(CFE_SB_CreatePipe(&PipeId, 2, "TestPipe"));
     SETUP(CFE_SB_Subscribe(MsgId, PipeId));
-    SETUP(CFE_SB_InitMsg(&TlmPkt, MsgId, sizeof(TlmPkt), true));
 
-    ASSERT(CFE_SB_SendMsg(&TlmPkt));
+    CFE_SB_InitMsg(&TlmPkt, MsgId, sizeof(TlmPkt), true); /* no return val from InitMsg */
+
+    ASSERT(CFE_SB_SendMsg(TlmPktPtr));
 
     EVTCNT(3);
 
@@ -95,4 +97,39 @@ void Test_SendMsg_BasicSend(void)
 
     REPORT();
 } /* end Test_SendMsg_BasicSend */
+
+/* ... */
+
+/*
+** Test send message response when the socket queue is full
+*/
+void Test_SendMsg_PipeFull(void)
+{
+    CFE_SB_PipeId_t  PipeId;
+    CFE_SB_MsgId_t   MsgId = SB_UT_TLM_MID;
+    SB_UT_Test_Tlm_t TlmPkt;
+    CFE_SB_MsgPtr_t  TlmPktPtr = (CFE_SB_MsgPtr_t) &TlmPkt;
+    int32            PipeDepth = 1;
+
+    START();
+
+    SB_ResetUnitTest();
+    CFE_SB_InitMsg(&TlmPkt, MsgId, sizeof(TlmPkt), true);
+    SETUP(CFE_SB_CreatePipe(&PipeId, PipeDepth, "PipeFullTestPipe"));
+    SETUP(CFE_SB_Subscribe(MsgId, PipeId));
+
+    SETUP(CFE_SB_SendMsg(TlmPktPtr)); /* should succeed */
+
+    /* Tell the QueuePut stub to return OS_QUEUE_FULL on its next call */
+    UT_SetDeferredRetcode(UT_KEY(OS_QueuePut), 1, OS_QUEUE_FULL);
+
+    ASSERT(CFE_SB_SendMsg(TlmPktPtr)); /* Pipe overflow causes SendMsg to return CFE_SUCCESS */
+
+    EVTCNT(5);
+    EVTSENT(CFE_SB_Q_FULL_ERR_EID);
+
+    TEARDOWN(CFE_SB_DeletePipe(PipeId));
+
+    REPORT();
+} /* end Test_SendMsg_PipeFull */
 ```
