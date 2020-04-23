@@ -36,6 +36,10 @@ These requirements and the associated macros and code are intended to make unit 
 
 `REPORT()` - Call at the end of a per-test function, this generates a report of the result of the test (PASS/FAIL).
 
+## Internals
+
+The `ut_support.h` and `ut_support.c` files contain a suite of macros to be used by unit test code as described above. This code uses a global variable `TestStat` which is set to the #define `CFE_PASS` when the `START()` macro is called, and each step checks whether the value remains CFE_PASS, and if so, it executes the step and checks the return value, changing `TestStat` to CFE_FAIL if the step has failed. `REPORT()` calls `UT_Report()` to output the results of the test.
+
 ---
 
 ## An Example Test Suite
