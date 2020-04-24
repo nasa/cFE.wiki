@@ -13,28 +13,32 @@ These requirements and the associated macros and code are intended to make unit 
 * Each per-test function...
   * ...shall begin with a call of the "START()" macro.
   * ...shall wrap, with the SETUP() macro, any CFE API calls that are required for configuring the environment for the test and which return a status.
+  * ...shall wrap, with an ASSERT...() macro, any call that is the focus of the test function.
+  * ...shall wrap, with a TEARDOWN() macro, any cleanup function calls.
   * ...shall be considered as a failed test if any step (setup, test, teardown) fails.
   * ...shall end with a call of the "REPORT()" macro.
 
 ## Semantic Unit Test Macros
 
-`STARTBLOCK()` and `ENDBLOCK()` - Reports the start and end of a "test block" function, a function that calls a series of unit test functions.
+`void STARTBLOCK()` and `void ENDBLOCK()` - Reports the start and end of a "test block" function, a function that calls a series of unit test functions.
 
-`START()` - Reports the start of a single-test function.
+`void START()` - Reports the start of a single-test function.
 
-`SETUP(FN)` - Call the CFE function that sets up the environment for the main test. This check the result, reporting an error and considering the test failed if the return from FN is not CFE_SUCCESS.
+`bool SETUP(FN)` - Call the CFE function that sets up the environment for the main test. This check the result, reporting an error and considering the test failed if the return from FN is not CFE_SUCCESS.
 
-`ASSERT(FN)` - Call the CFE function being tested and consider the test successful if the return of the FN is CFE_SUCCESS.
+`bool ASSERT(FN)` - Call the CFE function being tested and consider the test successful if the return of the FN is CFE_SUCCESS. Note this reports the return code if it is not CFE_SUCCESS.
 
-`ASSERT_EQ(FN,EXP)` - Call the CFE function being tested and consider the test successful if the return of the FN is equal to the EXP expression (usually a CFE return status definition).
+`bool ASSERT_EQ(FN,EXP)` - Call the CFE function being tested and consider the test successful if the return of the FN is equal to the EXP expression (usually a CFE return status definition). Note this reports the value of FN and EXP.
 
-`EVTCNT(N)` - Check the number of events generated and report a test failure if the event count is not N.
+`bool ASSERT_TRUE(EXP)` - Asserts that the expression is true (note that this does not report any values.)
 
-`EVTSENT(EVT)` - Check that the event identified was sent by the code being tested.
+`bool EVTCNT(N)` - Check the number of events generated and report a test failure if the event count is not N.
 
-`TEARDOWN(FN)` - Call the CFE function that performs teardown of the environment post-test. Call the CFE function and check the result, reporting an error and considering the test failed if the return from FN is not CFE_SUCCESS.
+`bool EVTSENT(EVT)` - Check that the event identified was sent by the code being tested.
 
-`REPORT()` - Call at the end of a per-test function, this generates a report of the result of the test (PASS/FAIL).
+`bool TEARDOWN(FN)` - Call the CFE function that performs teardown of the environment post-test. Call the CFE function and check the result, reporting an error and considering the test failed if the return from FN is not CFE_SUCCESS.
+
+`void REPORT()` - Call at the end of a per-test function, this generates a report of the result of the test (PASS/FAIL).
 
 ## Internals
 
